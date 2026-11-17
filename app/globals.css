@@ -161,3 +161,87 @@ html[data-atmosphere] body {
   .gp-sun { animation: none; }
   .gp-mote { display: none; }
 }
+
+
+/* ---------- Display type (hero, Our Story, Watch, Arts, Team headings) ----------
+   Fraunces is loaded with its optical-size axis (app/layout.js). The rest of the site keeps the
+   default optical size (look unchanged); only elements with .gp-display opt in to size-matched,
+   finer letterforms, with slightly looser word spacing so words do not crowd at large sizes. */
+html { font-optical-sizing: none; }
+.gp-display { font-optical-sizing: auto; letter-spacing: -0.012em; word-spacing: 0.06em; text-wrap: balance; }
+.gp-display-xl { letter-spacing: -0.022em; word-spacing: 0.08em; }
+
+/* ---------- Team cards (components/TeamFlipGrid.jsx) ---------- */
+.gp-tcard {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  perspective: 1400px;
+  cursor: pointer;
+  outline-offset: 6px;
+}
+.gp-tcard:focus-visible { outline: 2px solid #D9A441; }
+.gp-tcard-static { cursor: default; }
+@media (min-width: 1024px) { .gp-tcard { aspect-ratio: 4 / 5; } }
+.gp-tcard-in {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.75s cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.gp-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 1.1rem;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+@media (min-width: 1024px) { .gp-face { padding: 1.5rem; } }
+.gp-front {
+  background: radial-gradient(120% 80% at 100% 0%, rgba(217, 164, 65, 0.16), transparent 55%), #101826;
+  border-top: 3px solid #D9A441;
+  color: #F3F5F8;
+}
+.gp-back { background: #D9A441; color: #0A0D12; transform: rotateY(180deg); }
+.gp-photo-fade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(10, 13, 18, 0.92), rgba(10, 13, 18, 0) 55%);
+}
+.gp-hint {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(243, 245, 248, 0.3);
+  border-radius: 50%;
+  color: #F3F5F8;
+  opacity: 0.8;
+}
+.gp-hint svg { width: 14px; height: 14px; }
+.gp-hint-flip { display: none; }
+.gp-tcard-static .gp-hint { display: none; }
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+  .gp-hint-flip { display: block; }
+  .gp-hint-plus { display: none; }
+  .gp-tcard:not(.gp-tcard-static):hover .gp-tcard-in,
+  .gp-tcard:not(.gp-tcard-static):focus-visible .gp-tcard-in { transform: rotateY(180deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gp-tcard-in { transition: none; transform: none !important; }
+  .gp-back { transform: none; opacity: 0; transition: opacity 0.25s; }
+  @media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+    .gp-tcard:hover .gp-back,
+    .gp-tcard:focus-visible .gp-back { opacity: 1; }
+  }
+}

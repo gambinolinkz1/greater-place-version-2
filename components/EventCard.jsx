@@ -10,6 +10,13 @@ function formatStart(startsAt) {
   return { iso: date.toISOString(), label: `${day} · ${time}` }
 }
 
+// Posters are mismatched colours, so on devices with a real pointer they sit in soft grayscale (not full black
+// and white, so dates and details on the poster stay readable) and fade to full colour on hover or when the card
+// has keyboard focus. Touch screens have no hover, so they always show full colour.
+const POSTER =
+  'absolute inset-0 h-full w-full object-cover transition-[filter] duration-500 motion-reduce:transition-none ' +
+  '[@media(hover:hover)]:grayscale-[0.9] [@media(hover:hover)]:group-hover:grayscale-0 [@media(hover:hover)]:group-focus-within:grayscale-0'
+
 // Surface colours come from the page atmosphere (--atmos-card*, see app/globals.css), like ProgramCard.
 // layout: "card" (default, vertical) or "row" (image beside text from md up, used by the /events list).
 // showDescription: also render event.description.
@@ -23,14 +30,14 @@ export default function EventCard({ event, rsvpHref, layout = 'card', showDescri
   return (
     <article
       id={event.slug}
-      className={`flex scroll-mt-32 flex-col border border-atmos-line bg-atmos-card text-atmos ${row ? 'md:flex-row' : ''}`}
+      className={`group flex scroll-mt-32 flex-col border border-atmos-line bg-atmos-card text-atmos ${row ? 'md:flex-row' : ''}`}
     >
       <div className={`relative aspect-[4/3] bg-atmos-card-media ${row ? 'md:aspect-auto md:min-h-[260px] md:w-2/5 md:shrink-0 lg:w-1/3' : ''}`}>
         {hasImage && (
           <ImageKitImage
             src={event.image}
             sizes={row ? '(min-width: 1024px) 33vw, (min-width: 768px) 40vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 85vw'}
-            className="absolute inset-0 h-full w-full object-cover"
+            className={POSTER}
           />
         )}
         {start && (

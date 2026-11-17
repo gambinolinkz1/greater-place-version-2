@@ -83,6 +83,7 @@ export default function PathwayStairs({ stages, children }) {
         />
       </div>
 
+      {/* On desktop this list covers the whole area, so it must not catch clicks meant for the copy above it. */}
       <ol className="pointer-events-none relative z-30 lg:absolute lg:inset-0 lg:grid lg:grid-cols-4 lg:items-end">
         {stages.map((stage, i) => (
           <li
@@ -92,7 +93,7 @@ export default function PathwayStairs({ stages, children }) {
           >
             <p className="text-[13px] font-semibold text-brand-gold">Stage {i + 1}</p>
             <p className="mb-2 mt-1.5 font-serif text-[28px] leading-[1.1]">{stage.name}</p>
-            <p className="max-w-[220px] text-[15px] leading-6 text-brand-ivory/70 max-lg:max-w-none">{stage.headline}</p>
+            <p className="max-w-[220px] text-[15px] leading-6 text-brand-ivory/70 max-lg:max-w-none">{stage.vision ?? stage.headline}</p>
           </li>
         ))}
       </ol>

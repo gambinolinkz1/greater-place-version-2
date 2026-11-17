@@ -5,42 +5,41 @@ import SiteFooter from '@/components/SiteFooter'
 import RevealOnScroll from '@/components/RevealOnScroll'
 import SectionHeader from '@/components/SectionHeader'
 import PageAtmosphere from '@/components/PageAtmosphere'
-import ImagePlaceholder from '@/components/ImagePlaceholder'
 import HomeHeroMedia from '@/components/HomeHeroMedia'
 import ImageKitImage from '@/components/ImageKitImage'
-import EventCard from '@/components/EventCard'
-import ProgramCard from '@/components/ProgramCard'
-import EventsCarousel from '@/components/EventsCarousel'
+import WatchDancers from '@/components/WatchDancers'
+import TeamFlipGrid from '@/components/TeamFlipGrid'
+import PathwayStairs from '@/components/PathwayStairs'
 import StoriesRotator from '@/components/StoriesRotator'
 import SponsorMarquee from '@/components/SponsorMarquee'
-import PathwayStairs from '@/components/PathwayStairs'
 import prisma from '@/lib/prisma'
-import { getEvents } from '@/lib/events'
 import { isImageUrl } from '@/lib/image-url'
+import { IMPACT } from '@/lib/impact'
 import { PATHWAY } from '@/lib/pathway'
+import { PERFORMANCE_VIDEOS } from '@/lib/videos'
 import { SOCIAL_LINKS } from '@/lib/site'
 import { TESTIMONIALS } from '@/lib/testimonials'
-import { buildRsvpHref } from '@/lib/whatsapp'
 
 // Content is Prisma-backed and must stay fresh; this also keeps `next build` independent of the database.
 export const dynamic = 'force-dynamic'
 
 const CONTAINER = 'mx-auto w-full max-w-[1280px] px-5 md:px-8 lg:px-12'
 const SECTION = 'scroll-mt-24 py-20 md:py-28'
-
-// Working positioning from docs/project-overview.md, condensed from its original four-line ladder
-// (Dance is the vehicle. / Empowerment is the purpose. / Culture is part of the identity. /
-// Opportunity is the outcome.) into one sentence carrying the same four ideas.
-const POSITIONING = 'Dance is the vehicle for empowerment, culture and opportunity.'
+// One type scale for every section title, so the page reads as one system. H2_LG is for short headings
+// that have the full width; long sentences (Support) stay at H2 so they do not run to four lines.
+const H2 = 'gp-display font-serif text-4xl leading-[1.08] md:text-5xl'
+const H2_LG = `${H2} lg:text-6xl`
+// Desktop columns for the impact row, by number of figures. Full class names so Tailwind generates them.
+const IMPACT_COLS = { 1: 'lg:grid-cols-1', 2: 'lg:grid-cols-2', 3: 'lg:grid-cols-3', 4: 'lg:grid-cols-4' }
 
 // Local constant: Culture has no Prisma model (open decision). The only culture-related content
 // in the docs is the class list in docs/implementation-roadmap.md (Phase 4), so these are used as
 // captions; no descriptions until real copy or a data model exists.
 const CULTURE_ITEMS = [
-  { name: 'Ogene', image: '/ogene.jpg' },
-  { name: 'Liturgical Dance', image: '/liturgical.jpg' },
-  { name: 'Outreach', image: '/outreach.jpg' },
-  { name: 'Drama & Skits', image: '/drama.jpg' },
+  { name: 'Ogene', image: '/ogene.jpg', tile: 'row-span-2 lg:[grid-column:1/4] lg:[grid-row:1/3]', crop: 'object-[50%_20%]' },
+  { name: 'Liturgical Dance', image: '/liturgical.jpg', tile: 'lg:[grid-column:4/9] lg:[grid-row:1]', crop: 'object-[50%_30%]' },
+  { name: 'Outreach', image: '/outreach.jpg', tile: 'lg:[grid-column:4/9] lg:[grid-row:2]', crop: 'object-[50%_35%]' },
+  { name: 'Drama & Skits', image: '/drama.jpg', tile: 'col-span-2 lg:col-auto lg:[grid-column:9/13] lg:[grid-row:1/3]', crop: 'object-[50%_25%]' },
 ]
 
 // Hero background: cycles through these in order, photos and the one video alike. lib/site.js-style
@@ -53,12 +52,28 @@ const HERO_SLIDES = [
 ]
 
 export default async function Home() {
-  const [{ upcoming }, programs, team, sponsors] = await Promise.all([
-    getEvents(),
+  const [programs, team, sponsors] = await Promise.all([
     prisma.program.findMany({ orderBy: { createdAt: 'asc' } }),
-    prisma.teamMember.findMany({ orderBy: { createdAt: 'asc' } }),
+    prisma.teamMember.findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
     prisma.sponsor.findMany({ orderBy: { createdAt: 'asc' } }),
   ])
+
+  // First four by sortOrder; the full list lives on /team. Photos are rendered here (ImageKitImage is
+  // server-only) and handed to the client card grid as nodes.
+  const featuredTeam = team.slice(0, 4).map((member) => ({
+    id: member.id,
+    name: member.name,
+    role: member.role,
+    bio: member.bio,
+    photo: isImageUrl(member.image) ? (
+      <ImageKitImage
+        src={member.image}
+        sizes="(min-width: 1024px) 25vw, 50vw"
+        className="absolute inset-0 h-full w-full object-cover"
+      />
+    ) : null,
+  }))
+
 
   return (
     <>
@@ -67,23 +82,31 @@ export default async function Home() {
       <main id="main" className="text-atmos">
         <section data-theme="dark" className="relative overflow-hidden">
           <HomeHeroMedia slides={HERO_SLIDES} />
-          <div className={`${CONTAINER} relative pb-20 pt-32 md:pb-28 md:pt-40`}>
-            <p className="text-xs font-bold uppercase tracking-[0.2em] text-atmos-muted">
-              Performing arts · Faith · Youth development, social impact
-            </p>
-            <h1 className="mt-6 max-w-4xl break-words font-serif text-5xl leading-[1.05] md:text-7xl">
+          <div className={`${CONTAINER} relative pb-36 pt-32 md:pb-44 md:pt-44`}>
+            <h1 className="gp-display gp-display-xl max-w-[7em] break-words font-serif leading-none [font-size:clamp(3rem,6.6vw,6.2rem)]">
               A greater place to move, grow &amp; lead.
             </h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-atmos-muted">
+            <p className="mt-7 max-w-md text-lg leading-relaxed text-atmos-muted md:text-xl">
               There&apos;s something great in you at Greater Place, waiting to be discovered.
             </p>
             <div className="mt-10 flex flex-wrap gap-4">
-              <Button variant="solidRed" href="/#support">
+              <Button variant="solidRed" href="/get-involved">
                 Get Involved
               </Button>
               <Button variant="outline" href="/programs">
                 Explore programs
               </Button>
+            </div>
+          </div>
+          <div className="absolute inset-x-0 bottom-0 border-t border-white/20">
+            <div className={`${CONTAINER} flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-5`}>
+              <p className="text-sm text-atmos-muted">Four pathways of growth</p>
+              <a
+                href="#training"
+                className="font-serif text-xl underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current md:text-2xl"
+              >
+                Discover. Develop. Execute. Lead.
+              </a>
             </div>
           </div>
         </section>
@@ -94,45 +117,82 @@ export default async function Home() {
             <img
               src="/ourstory1.jpg"
               alt=""
-              className="min-h-[360px] w-full border-0 object-cover lg:min-h-[640px]"
+              className="min-h-[360px] w-full border-0 object-cover lg:h-full lg:min-h-[640px]"
             />
             <RevealOnScroll className="px-5 py-20 md:px-12 md:py-28 lg:px-16">
               <div className="lg:max-w-xl">
-                <SectionHeader label="Our Story" href="/our-story" linkLabel="Read our story" />
-                <p className="mt-10 font-serif text-3xl leading-tight md:text-4xl">{POSITIONING}</p>
-                <p className="mt-8 leading-relaxed text-atmos-muted">
-                  Greater Place is a performing arts, ministry, and youth-development nonprofit serving young people
-                  approximately ages 8–33.
+                <SectionHeader label="Our Story" />
+                <h2 className={`${H2} mt-10`}>
+                  Dance is the vehicle for empowerment, culture and opportunity.
+                </h2>
+                <p className="mt-8 text-lg leading-relaxed text-atmos-muted">
+                  We develop their gifts and build confidence through dance, mentorship, and creative expression, bringing freedom and social impact to their communities.
                 </p>
+                <dl className="mt-10 border-b border-atmos-line">
+                  <div className="grid gap-1 border-t border-atmos-line py-5 sm:grid-cols-[9.5rem_1fr] sm:gap-6">
+                    <dt className="text-sm font-bold">Who we are</dt>
+                    <dd className="leading-relaxed text-atmos-muted">
+                      A faith-based nonprofit serving youth and young adults ages 8–33
+                    </dd>
+                  </div>
+                  <div className="grid gap-1 border-t border-atmos-line py-5 sm:grid-cols-[9.5rem_1fr] sm:gap-6">
+                    <dt className="text-sm font-bold">Who we partner with</dt>
+                    <dd className="leading-relaxed text-atmos-muted">
+                      Churches, schools, mental health programs, shelters, group homes and communities
+                    </dd>
+                  </div>
+                  <div className="grid gap-1 border-t border-atmos-line py-5 sm:grid-cols-[9.5rem_1fr] sm:gap-6">
+                    <dt className="text-sm font-bold">Our vision</dt>
+                    <dd className="leading-relaxed text-atmos-muted">
+                      To see young people discover what&apos;s within them, develop their gifts and abilities, execute with confidence and purpose, and grow into leaders who make an impact.
+                    </dd>
+                  </div>
+                </dl>
+                <Link
+                  href="/our-story"
+                  className="mt-8 inline-block font-bold underline decoration-brand-gold decoration-2 underline-offset-[6px] hover:decoration-current focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+                >
+                  Read our story
+                </Link>
               </div>
             </RevealOnScroll>
           </div>
         </section>
 
-        <section id="performances" data-theme="light" className={SECTION}>
+        {IMPACT.length > 0 && (
+          <section aria-label="Our impact" data-theme="dark" className="border-t border-atmos-line py-12 md:py-16">
+            <dl className={`${CONTAINER} grid grid-cols-2 gap-x-6 gap-y-10 ${IMPACT_COLS[Math.min(IMPACT.length, 4)]}`}>
+              {IMPACT.map((item) => (
+                <div key={item.label} className="flex flex-col gap-3 border-l-2 border-brand-gold pl-5">
+                  <dt className="text-sm leading-snug text-atmos-muted">{item.label}</dt>
+                  <dd className="gp-display order-first font-serif text-4xl leading-none md:text-5xl">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        )}
+
+        <section id="performances" data-theme="light" className={`${SECTION} overflow-hidden`}>
           <div className={CONTAINER}>
             <SectionHeader label="Performances" accent="red" href="/events" linkLabel="All events" />
             <RevealOnScroll>
-              <h2 className="mt-8 font-serif text-4xl md:text-5xl">Upcoming performances</h2>
-              <div className="mt-12">
-                {upcoming.length > 0 ? (
-                  <EventsCarousel>
-                    {upcoming.map((event) => (
-                      <EventCard key={event.id} event={event} rsvpHref={buildRsvpHref(event)} />
-                    ))}
-                  </EventsCarousel>
-                ) : (
-                  <p className="border border-atmos-line p-8 text-atmos-muted">
-                    No upcoming events are listed right now.
+              <div className="mt-8 grid items-center gap-12 lg:grid-cols-[5fr_7fr] lg:gap-24">
+                <div>
+                  <h2 className={H2_LG}>Watch our dancers.</h2>
+                  <p className="mt-6 max-w-sm text-lg leading-relaxed text-atmos-muted">
+                    Short clips from recent performances. Tap a video to play it with sound.
                   </p>
-                )}
+                  <div className="mt-10 border-t border-atmos-line pt-6">
+                    <p className="max-w-md text-atmos-muted">
+                      Want us to dance at your wedding, church service or community event?
+                    </p>
+                    <Button variant="outline" href="/contact?reason=Book%20an%20Event" className="mt-5">
+                      Book an event
+                    </Button>
+                  </div>
+                </div>
+                <WatchDancers videos={PERFORMANCE_VIDEOS} />
               </div>
-              <p className="mt-8 text-sm text-atmos-muted">
-                Want us to dance at your wedding, church service or community event?{' '}
-                <Link href="/contact?reason=Book%20an%20Event" className="underline underline-offset-4 hover:text-atmos">
-                  Book an event →
-                </Link>
-              </p>
             </RevealOnScroll>
           </div>
         </section>
@@ -141,9 +201,12 @@ export default async function Home() {
           <div className={CONTAINER}>
             <SectionHeader label="Pathway & Training" accent="gold" href="/training" linkLabel="Explore training" />
             <PathwayStairs stages={PATHWAY}>
-              <h2 className="font-serif text-4xl md:text-5xl lg:text-[56px] lg:leading-[1.08]">Discover, develop, perform, lead.</h2>
+              <h2 className="font-serif text-4xl md:text-5xl lg:text-[56px] lg:leading-[1.08]">
+                Every dancer starts at the first step.
+              </h2>
               <p className="mt-5 max-w-md text-lg leading-relaxed text-atmos-muted">
-                No audition needed to begin. Every dancer starts at the first step and grows from there.
+                No audition needed to begin. Four stages of growth, from discovering what&apos;s within you to
+                leading others.
               </p>
               <Button variant="solidNavy" href="/training" className="mt-8">
                 Explore training
@@ -154,22 +217,46 @@ export default async function Home() {
 
         <section id="programs" data-theme="light" className={SECTION}>
           <div className={CONTAINER}>
-            <SectionHeader label="Programs" href="/programs" linkLabel="All programs" />
+            <SectionHeader label="Programs" accent="purple" href="/programs" linkLabel="All programs" />
             <RevealOnScroll>
-              <h2 className="mt-8 font-serif text-4xl md:text-5xl">Our programs</h2>
-              {programs.length > 0 ? (
-                <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <h2 className={`${H2_LG} mt-8`}>Arts, faith &amp; community</h2>
+              {programs.length > 0 && (
+                <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-14">
                   {programs.map((program) => (
-                    <ProgramCard key={program.id} program={program} />
+                    <li key={program.id}>
+                      {/* The whole pillar is one link: one tab stop and a large target, instead of a title
+                          link and a "Learn more" link going to the same place. */}
+                      <Link
+                        href={`/programs#${program.slug}`}
+                        className="group block h-full border-t-[3px] border-brand-gold pt-5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current"
+                      >
+                        <h3 className="font-serif text-2xl leading-tight underline-offset-4 group-hover:underline">{program.title}</h3>
+                        <p className="mt-3 line-clamp-3 leading-relaxed text-atmos-muted">{program.description}</p>
+                        <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold">
+                          Learn more
+                          <span aria-hidden="true" className="transition-transform duration-200 group-hover:translate-x-1 motion-reduce:transition-none">→</span>
+                        </span>
+                      </Link>
+                    </li>
                   ))}
-                </div>
-              ) : (
-                <p className="mt-12 border border-atmos-line p-8 text-atmos-muted">
-                  No programs are listed right now.
-                </p>
+                </ul>
               )}
+              <ul id="culture" className="mt-16 grid scroll-mt-24 auto-rows-[220px] grid-cols-2 gap-2.5 md:mt-20 lg:auto-rows-[280px] lg:grid-cols-12 lg:gap-3.5">
+                {CULTURE_ITEMS.map((item) => (
+                  <li key={item.name} className={`relative overflow-hidden bg-brand-navy ${item.tile}`}>
+                    <figure className="h-full">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.image} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover ${item.crop}`} />
+                      <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-brand-black/80 via-transparent to-transparent" />
+                      <figcaption className="absolute bottom-4 left-4 right-4 font-serif text-xl text-brand-ivory lg:text-2xl">
+                        {item.name}
+                      </figcaption>
+                    </figure>
+                  </li>
+                ))}
+              </ul>
               <div className="mt-12 flex flex-wrap gap-4">
-                <Button variant="solidRed" href="/programs">
+                <Button variant="solidNavy" href="/programs">
                   Explore programs
                 </Button>
                 <Button variant="outline" href="/classes">
@@ -180,33 +267,13 @@ export default async function Home() {
           </div>
         </section>
 
-        <section id="culture" data-theme="light" className={SECTION}>
-          <div className={CONTAINER}>
-            <SectionHeader label="Arts, Faith & Community" accent="purple" href="/classes" linkLabel="Explore classes" />
-            <RevealOnScroll>
-              <h2 className="mt-8 font-serif text-4xl md:text-5xl">Arts, faith &amp; community</h2>
-              <ul className="mt-12 grid grid-cols-2 gap-6 lg:grid-cols-4">
-                {CULTURE_ITEMS.map((item) => (
-                  <li key={item.name}>
-                    <figure>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.image} alt="" className="aspect-[3/4] w-full object-cover" />
-                      <figcaption className="mt-4 font-serif text-2xl">{item.name}</figcaption>
-                    </figure>
-                  </li>
-                ))}
-              </ul>
-            </RevealOnScroll>
-          </div>
-        </section>
-
-        <section id="support" data-theme="light" className={SECTION}>
+        <section id="support" data-theme="light" className={`${SECTION} bg-atmos-tint`}>
           <div className={CONTAINER}>
             <SectionHeader label="Support Greater Place" href="/donate" linkLabel="Ways to give" />
             <div className="mt-8 grid items-center gap-12 lg:grid-cols-12 lg:gap-16">
               <div className="lg:col-span-7">
                 <RevealOnScroll>
-                  <h2 className="font-serif text-4xl leading-tight md:text-5xl">
+                  <h2 className={H2}>
                     Invest in the next generation of performers &amp; leaders.
                   </h2>
                   <p className="mt-6 max-w-xl text-lg leading-relaxed text-atmos-muted">
@@ -255,48 +322,36 @@ export default async function Home() {
           </section>
         )}
 
-        <section id="team" data-theme="light" className={SECTION}>
-          <div className={CONTAINER}>
-            <SectionHeader label="Team" href="/our-story#leadership" linkLabel="Full Team" />
-            <RevealOnScroll>
-              <h2 className="mt-8 font-serif text-4xl md:text-5xl">The team</h2>
-              {team.length > 0 ? (
-                <ul className="mt-12 grid grid-cols-2 gap-x-6 gap-y-10 lg:grid-cols-4">
-                  {team.map((member) => (
-                    <li key={member.id}>
-                      <div className="relative aspect-square">
-                        {isImageUrl(member.image) ? (
-                          <ImageKitImage
-                            src={member.image}
-                            sizes="(min-width: 1024px) 25vw, 50vw"
-                            className="absolute inset-0 h-full w-full object-cover"
-                          />
-                        ) : (
-                          <ImagePlaceholder label="Portrait placeholder" className="absolute inset-0" />
-                        )}
-                      </div>
-                      <h3 className="mt-4 font-serif text-2xl leading-tight">{member.name}</h3>
-                      <p className="mt-1 text-xs font-bold uppercase tracking-[0.16em] text-atmos-muted">{member.role}</p>
-                      {member.bio && (
-                        <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-atmos-muted">{member.bio}</p>
-                      )}
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="mt-12 border border-atmos-line p-8 text-atmos-muted">
-                  Team profiles are not listed yet.
+        {team.length > 0 && (
+          <section id="team" data-theme="light" className={SECTION}>
+            <div className={CONTAINER}>
+              <SectionHeader label="Team" href="/team" linkLabel="Full Team" />
+              <RevealOnScroll>
+                <h2 className={`${H2_LG} mt-8 max-w-3xl`}>
+                  The people behind Greater Place.
+                </h2>
+                <p className="mt-6 max-w-xl text-lg leading-relaxed text-atmos-muted">
+                  {team.length} leaders who plan, rehearse and serve alongside our dancers.
                 </p>
-              )}
-            </RevealOnScroll>
-          </div>
-        </section>
+                <TeamFlipGrid
+                  members={featuredTeam}
+                  className="mt-12 grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 lg:gap-6"
+                />
+                <div className="mt-12">
+                  <Button variant="solidNavy" href="/team">
+                    Meet the full team
+                  </Button>
+                </div>
+              </RevealOnScroll>
+            </div>
+          </section>
+        )}
 
         <section id="stories" data-theme="dark" className={SECTION}>
           <div className={CONTAINER}>
             <SectionHeader label="Stories of Change" accent="blue" href="/blog" linkLabel="More stories" />
             <RevealOnScroll>
-              <h2 className="mt-8 font-serif text-4xl md:text-5xl">Real stories, in their own words.</h2>
+              <h2 className={`${H2} mt-8`}>Real stories, in their own words.</h2>
               <StoriesRotator stories={TESTIMONIALS} />
             </RevealOnScroll>
           </div>

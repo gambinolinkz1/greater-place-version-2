@@ -62,8 +62,23 @@ model TeamMember {
   role      String
   bio       String?
   image     String?
+  // /team page: members are shown in groups (by groupName, in order of first appearance) and ordered by sortOrder.
+  groupName String?
+  sortOrder Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// /team page groups. `name` matches TeamMember.groupName exactly (plain text, no relation), so a member
+// whose group has no row here still shows. Managed from /admin/team.
+model TeamGroup {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  image       String?
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model ContactSubmission {

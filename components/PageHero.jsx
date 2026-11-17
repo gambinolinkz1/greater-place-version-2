@@ -6,7 +6,8 @@ import HeroVideo from '@/components/HeroVideo'
 // video (backgroundVideo, backgroundVideoPoster) or background image (backgroundImage) behind
 // everything else in the hero. If both are given, the video wins and backgroundImage is ignored.
 // backgroundImageClassName and scrim (elements) override the image's crop and the default dark scrim
-// for photos that need a lighter touch.
+// for photos that need a lighter touch. With a video, scrim (when given) is added on top of
+// HeroVideo's own even scrim, for videos that need extra contrast behind the heading.
 export default function PageHero({
   eyebrow,
   title,
@@ -27,6 +28,9 @@ export default function PageHero({
       className={`pb-16 pt-32 md:pb-24 md:pt-40 ${hasBackground ? 'relative overflow-hidden' : ''}`}
     >
       {backgroundVideo && <HeroVideo src={backgroundVideo} poster={backgroundVideoPoster} />}
+      {backgroundVideo && scrim && (
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0">{scrim}</div>
+      )}
       {!backgroundVideo && backgroundImage && (
         <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
           {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -33,6 +33,20 @@ function notConfigured(request) {
   })
 }
 
+// Development only (GitHub Codespaces). The port forwarder sends Host: localhost:3000 and puts the real
+// address in x-forwarded-host, so request.url is https://localhost:3000/..., which the browser cannot
+// reach and Clerk rejects as a return URL. Rebuild the URL on the forwarded host instead, but only for a
+// Codespaces host, so a spoofed header cannot turn this into an open redirect. In production this always
+// returns request.url, exactly as before.
+const CODESPACES_HOST = /^[a-z0-9-]+\.app\.github\.dev$/i
+
+function publicUrl(request) {
+  if (process.env.NODE_ENV !== 'development') return request.url
+  const host = request.headers.get('x-forwarded-host')?.split(',')[0].trim()
+  if (!host || !CODESPACES_HOST.test(host)) return request.url
+  return new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, `https://${host}`).toString()
+}
+
 const guard = clerkMiddleware(
   async (auth, request) => {
     const session = await auth()
@@ -63,10 +77,10 @@ const guard = clerkMiddleware(
     if (decision === 'not-configured') return notConfigured(request)
     if (decision === 'signed-out') {
       if (isApiRequest(request)) return apiError(401, 'Sign in is required.')
-      return session.redirectToSignIn({ returnBackUrl: request.url })
+      return session.redirectToSignIn({ returnBackUrl: publicUrl(request) })
     }
     if (isApiRequest(request)) return apiError(403, 'This account is not allowed to do that.')
-    return NextResponse.redirect(new URL('/not-authorized', request.url), { headers: NO_STORE })
+    return NextResponse.redirect(new URL('/not-authorized', publicUrl(request)), { headers: NO_STORE })
   },
   { signInUrl: '/sign-in' }
 )
