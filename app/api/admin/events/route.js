@@ -1,5 +1,5 @@
 import { crudRoutes } from '@/lib/admin-crud'
-import { validateEvent } from '@/lib/admin-validation'
+import { validateEvent } from '@/lib/event-validation'
 
 // POST /api/admin/events: create a Event. Admin-only (proxy.js matcher + adminRoute re-check).
 export const dynamic = 'force-dynamic'

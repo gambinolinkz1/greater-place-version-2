@@ -35,6 +35,10 @@ model Event {
   title       String
   description String
   startsAt    DateTime
+  // Optional end. Calendar entries default to a 2 hour length when it is empty.
+  endsAt      DateTime?
+  // IANA zone the event happens in. Times are entered and shown in this zone, not the server's.
+  timezone    String   @default("America/New_York")
   location    String
   image       String?
   createdAt   DateTime @default(now())

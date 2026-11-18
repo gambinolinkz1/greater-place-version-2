@@ -1,13 +1,14 @@
+import Link from 'next/link'
 import Button from '@mui/material/Button'
 import ImageKitImage from '@/components/ImageKitImage'
 import { isImageUrl } from '@/lib/image-url'
+import { formatEventParts } from '@/lib/event-time'
 
-function formatStart(startsAt) {
-  const date = new Date(startsAt)
-  if (Number.isNaN(date.getTime())) return null
-  const day = new Intl.DateTimeFormat('en', { weekday: 'short', day: 'numeric', month: 'short' }).format(date)
-  const time = new Intl.DateTimeFormat('en', { hour: 'numeric', minute: '2-digit' }).format(date)
-  return { iso: date.toISOString(), label: `${day} · ${time}` }
+// Shown in the event's own time zone (see lib/event-time.js), e.g. "Fri, Nov 27 · 6:00 PM EST".
+function formatStart(event) {
+  const parts = formatEventParts(event)
+  if (!parts) return null
+  return { iso: parts.iso, label: `${parts.short} · ${parts.time} ${parts.zone}` }
 }
 
 // Posters are mismatched colours, so on devices with a real pointer they sit in soft grayscale (not full black
@@ -20,12 +21,12 @@ const POSTER =
 // Surface colours come from the page atmosphere (--atmos-card*, see app/globals.css), like ProgramCard.
 // layout: "card" (default, vertical) or "row" (image beside text from md up, used by the /events list).
 // showDescription: also render event.description.
-// secondaryAction: undefined = "Learn more" -> /events#<slug>; an object { label, href } replaces it; null hides it.
+// secondaryAction: undefined = "Details" -> /events/<slug> (the event's own page); an object { label, href } replaces it; null hides it.
 export default function EventCard({ event, rsvpHref, layout = 'card', showDescription = false, secondaryAction }) {
-  const start = formatStart(event.startsAt)
+  const start = formatStart(event)
   const hasImage = isImageUrl(event.image)
   const row = layout === 'row'
-  const secondary = secondaryAction === undefined ? { label: 'Learn more', href: `/events#${event.slug}` } : secondaryAction
+  const secondary = secondaryAction === undefined ? { label: 'Details', href: `/events/${event.slug}` } : secondaryAction
 
   return (
     <article
@@ -51,7 +52,11 @@ export default function EventCard({ event, rsvpHref, layout = 'card', showDescri
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-6">
-        <h3 className="font-serif text-2xl leading-tight">{event.title}</h3>
+        <h3 className="font-serif text-2xl leading-tight">
+          <Link href={`/events/${event.slug}`} className="underline-offset-4 hover:underline focus-visible:underline">
+            {event.title}
+          </Link>
+        </h3>
         <p className="text-sm text-atmos-card-muted">{event.location}</p>
         {showDescription && event.description && (
           <p className="max-w-2xl text-sm leading-relaxed text-atmos-card-muted">{event.description}</p>

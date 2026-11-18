@@ -5,17 +5,13 @@ import AdminTopbar from '@/components/admin/AdminTopbar'
 import CoverImageField from '@/components/admin/CoverImageField'
 import useAdminForm from '@/components/admin/useAdminForm'
 import { BTN_OUTLINE, BTN_RED, CONTENT, FIELD_ERROR, FOCUS, INPUT, LABEL } from '@/components/admin/ui'
-import { validateEvent } from '@/lib/admin-validation'
+import { validateEvent } from '@/lib/event-validation'
+import { DEFAULT_TIMEZONE, EVENT_TIMEZONES, dateToZonedInput, eventZone, zonedInputToDate } from '@/lib/event-time'
 
-// New / Edit Event. Fields are exactly the Event model's: title, slug, description, startsAt, location, image.
-// There is no separate mockup: the layout follows the post editor's pattern. The date is entered in the
-// admin's own time zone and stored as an instant (Event.startsAt has no zone column).
-const toLocalInput = (iso) => {
-  if (!iso) return ''
-  const d = new Date(iso)
-  const p = (n) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`
-}
+// New / Edit Event. Fields: title, slug, description, startsAt, optional endsAt, timezone, location, image.
+// Date and time are typed as wall-clock time in the EVENT's time zone (the Time zone field), not the admin's
+// browser zone, and stored as an instant. That is what lets every visitor see the right time.
+const toInstant = (local, timezone) => zonedInputToDate(local, timezone)?.toISOString() ?? ''
 
 export default function EventEditor({ event, imageEndpoint }) {
   const editing = Boolean(event)
@@ -25,10 +21,12 @@ export default function EventEditor({ event, imageEndpoint }) {
       slug: event?.slug ?? '',
       description: event?.description ?? '',
       location: event?.location ?? '',
-      startsAt: toLocalInput(event?.startsAt),
+      timezone: event ? eventZone(event) : DEFAULT_TIMEZONE,
+      startsAt: dateToZonedInput(event?.startsAt, event ? eventZone(event) : DEFAULT_TIMEZONE),
+      endsAt: dateToZonedInput(event?.endsAt, event ? eventZone(event) : DEFAULT_TIMEZONE),
       image: event?.image ?? '',
     },
-    validate: (values) => validateEvent({ ...values, startsAt: values.startsAt ? new Date(values.startsAt).toISOString() : '' }),
+    validate: (values) => validateEvent({ ...values, startsAt: toInstant(values.startsAt, values.timezone), endsAt: toInstant(values.endsAt, values.timezone) }),
     endpoint: editing ? `/api/admin/events/${event.id}` : '/api/admin/events',
     method: editing ? 'PUT' : 'POST',
     redirectTo: '/admin/events',
@@ -36,7 +34,7 @@ export default function EventEditor({ event, imageEndpoint }) {
     slugFrom: editing ? null : 'title',
   })
   const { values, set, errors, message, status, alertRef, saving } = form
-  const save = () => form.submit({ startsAt: values.startsAt ? new Date(values.startsAt).toISOString() : '' })
+  const save = () => form.submit({ startsAt: toInstant(values.startsAt, values.timezone), endsAt: toInstant(values.endsAt, values.timezone) })
 
   return (
     <form noValidate aria-busy={saving} onSubmit={(e) => { e.preventDefault(); save() }}>
@@ -53,7 +51,7 @@ export default function EventEditor({ event, imageEndpoint }) {
         {errors.title && <p role="alert" className={FIELD_ERROR}>{errors.title}</p>}
 
         <div className="mt-3 flex flex-wrap items-center gap-1.5 text-[12.5px] text-brand-ivory/[0.55]">
-          <label htmlFor="event-slug">/events#</label>
+          <label htmlFor="event-slug">/events/</label>
           <input id="event-slug" value={values.slug} onChange={(e) => set('slug', e.target.value)} maxLength={120} aria-invalid={Boolean(errors.slug)} className={`min-w-0 max-w-full grow rounded-[3px] bg-brand-ivory/5 px-2 py-1 font-mono text-brand-ivory ${FOCUS}`} />
         </div>
         {errors.slug && <p role="alert" className={FIELD_ERROR}>{errors.slug}</p>}
@@ -70,6 +68,22 @@ export default function EventEditor({ event, imageEndpoint }) {
             {errors.location && <p role="alert" className={FIELD_ERROR}>{errors.location}</p>}
           </div>
         </div>
+
+        <div className="grid gap-x-6 sm:grid-cols-2">
+          <div>
+            <label htmlFor="event-endsAt" className={LABEL}>End time (optional)</label>
+            <input id="event-endsAt" type="datetime-local" value={values.endsAt} onChange={(e) => set('endsAt', e.target.value)} aria-invalid={Boolean(errors.endsAt)} className={INPUT} />
+            {errors.endsAt && <p role="alert" className={FIELD_ERROR}>{errors.endsAt}</p>}
+          </div>
+          <div>
+            <label htmlFor="event-timezone" className={LABEL}>Time zone</label>
+            <select id="event-timezone" value={values.timezone} onChange={(e) => set('timezone', e.target.value)} aria-invalid={Boolean(errors.timezone)} className={INPUT}>
+              {EVENT_TIMEZONES.map((zone) => <option key={zone.value} value={zone.value}>{zone.label}</option>)}
+            </select>
+            {errors.timezone && <p role="alert" className={FIELD_ERROR}>{errors.timezone}</p>}
+          </div>
+        </div>
+        <p className="mt-2 text-[12.5px] text-brand-ivory/[0.55]">Type the date and times as they happen at the venue. Without an end time, calendar entries last 2 hours.</p>
 
         <label htmlFor="event-description" className={LABEL}>Description</label>
         <textarea id="event-description" rows={5} value={values.description} onChange={(e) => set('description', e.target.value)} maxLength={2000} aria-invalid={Boolean(errors.description)} className={INPUT} />
