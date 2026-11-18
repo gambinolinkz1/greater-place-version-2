@@ -14,8 +14,10 @@ function formatStart(event) {
 // Posters are mismatched colours, so on devices with a real pointer they sit in soft grayscale (not full black
 // and white, so dates and details on the poster stay readable) and fade to full colour on hover or when the card
 // has keyboard focus. Touch screens have no hover, so they always show full colour.
+// The whole poster is always shown, never cropped: flyers carry their own text. Row cards let the image set its
+// own height; vertical cards use a 4:5 frame and fit the poster inside it.
 const POSTER =
-  'absolute inset-0 h-full w-full object-cover transition-[filter] duration-500 motion-reduce:transition-none ' +
+  'transition-[filter] duration-500 motion-reduce:transition-none ' +
   '[@media(hover:hover)]:grayscale-[0.9] [@media(hover:hover)]:group-hover:grayscale-0 [@media(hover:hover)]:group-focus-within:grayscale-0'
 
 // Surface colours come from the page atmosphere (--atmos-card*, see app/globals.css), like ProgramCard.
@@ -33,25 +35,25 @@ export default function EventCard({ event, rsvpHref, layout = 'card', showDescri
       id={event.slug}
       className={`group flex scroll-mt-32 flex-col border border-atmos-line bg-atmos-card text-atmos ${row ? 'md:flex-row' : ''}`}
     >
-      <div className={`relative aspect-[4/3] bg-atmos-card-media ${row ? 'md:aspect-auto md:min-h-[260px] md:w-2/5 md:shrink-0 lg:w-1/3' : ''}`}>
+      <div
+        className={`relative bg-atmos-card-media ${row ? 'md:w-[300px] md:shrink-0 lg:w-[340px]' : 'aspect-[4/5]'}`}
+      >
         {hasImage && (
           <ImageKitImage
             src={event.image}
-            sizes={row ? '(min-width: 1024px) 33vw, (min-width: 768px) 40vw, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 85vw'}
-            className={POSTER}
+            alt={`${event.title} poster`}
+            sizes={row ? '(min-width: 1024px) 340px, (min-width: 768px) 300px, 100vw' : '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 85vw'}
+            className={`${POSTER} ${row ? 'block h-auto w-full' : 'absolute inset-0 h-full w-full object-contain'}`}
           />
-        )}
-        {start && (
-          <time
-            dateTime={start.iso}
-            className="absolute left-0 top-0 bg-atmos px-3 py-2 text-xs font-bold uppercase tracking-[0.16em] text-atmos-inverse"
-          >
-            {start.label}
-          </time>
         )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-6">
+        {start && (
+          <time dateTime={start.iso} className="text-xs font-bold uppercase tracking-[0.16em] text-atmos-card-muted">
+            {start.label}
+          </time>
+        )}
         <h3 className="font-serif text-2xl leading-tight">
           <Link href={`/events/${event.slug}`} className="underline-offset-4 hover:underline focus-visible:underline">
             {event.title}
