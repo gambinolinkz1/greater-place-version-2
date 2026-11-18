@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { clerkClient, clerkMiddleware } from '@clerk/nextjs/server'
 import { decideAdminAccess, getAdminAllowlist, isClerkConfigured, pickVerifiedPrimaryEmail } from '@/lib/admin-access'
+import { codespacesOrigin } from '@/lib/dev-forwarded-host'
 
 // SECURITY-SENSITIVE: this file is the gate in front of /admin. An authorization mistake here is a
 // real security bug, not a style nit.
@@ -33,18 +34,13 @@ function notConfigured(request) {
   })
 }
 
-// Development only (GitHub Codespaces). The port forwarder sends Host: localhost:3000 and puts the real
-// address in x-forwarded-host, so request.url is https://localhost:3000/..., which the browser cannot
-// reach and Clerk rejects as a return URL. Rebuild the URL on the forwarded host instead, but only for a
-// Codespaces host, so a spoofed header cannot turn this into an open redirect. In production this always
-// returns request.url, exactly as before.
-const CODESPACES_HOST = /^[a-z0-9-]+\.app\.github\.dev$/i
-
+// Sign-in return and /not-authorized URLs. In Codespaces (development only) they are rebuilt on the
+// forwarded *.app.github.dev address, which the browser can reach; see lib/dev-forwarded-host.js.
+// In production codespacesOrigin() is null, so this is request.url exactly as before.
 function publicUrl(request) {
-  if (process.env.NODE_ENV !== 'development') return request.url
-  const host = request.headers.get('x-forwarded-host')?.split(',')[0].trim()
-  if (!host || !CODESPACES_HOST.test(host)) return request.url
-  return new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, `https://${host}`).toString()
+  const origin = codespacesOrigin(request)
+  if (!origin) return request.url
+  return new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, origin).toString()
 }
 
 const guard = clerkMiddleware(
