@@ -10,7 +10,6 @@ import TeamFlipGrid from '@/components/TeamFlipGrid'
 import prisma from '@/lib/prisma'
 import { isImageUrl } from '@/lib/image-url'
 import { SOCIAL_LINKS } from '@/lib/site'
-import { TEAM_HERO_VIDEO } from '@/lib/team-video'
 
 export const metadata = {
   title: 'Team - Greater Place',
@@ -58,15 +57,6 @@ function groupMembers(members, groupRows) {
   return groups
 }
 
-// Over the optional hero video, on top of HeroVideo's own even scrim: darker on the left where the
-// heading sits, and fading to black at the bottom so the hero meets the page cleanly.
-const VIDEO_SCRIM = (
-  <>
-    <div className="absolute inset-0 bg-gradient-to-r from-brand-black/70 via-brand-black/35 to-transparent" />
-    <div className="absolute inset-0 bg-gradient-to-b from-transparent from-50% to-brand-black/80" />
-  </>
-)
-
 export default async function TeamPage() {
   const [rows, groupRows] = await Promise.all([
     prisma.teamMember.findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
@@ -96,15 +86,14 @@ export default async function TeamPage() {
         <PageHero
           eyebrow="Our team"
           title="The people behind Greater Place."
-          backgroundVideo={TEAM_HERO_VIDEO?.src}
-          backgroundVideoPoster={TEAM_HERO_VIDEO?.poster}
-          scrim={TEAM_HERO_VIDEO ? VIDEO_SCRIM : undefined}
+          backgroundImage="/out.jpg"
+          whiteText
         >
           {members.length > 0
             ? `${members.length} leaders who plan, rehearse and serve alongside our dancers.`
             : 'The leaders who plan, rehearse and serve alongside our dancers.'}
           {members.some((member) => member.bio) && (
-            <span className="mt-5 block text-base text-atmos-muted">
+            <span className="mt-5 block text-base text-white">
               <span className="hidden lg:[@media(hover:hover)_and_(pointer:fine)]:inline">
                 Hover over a card to see what each person does.
               </span>

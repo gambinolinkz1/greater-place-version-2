@@ -20,8 +20,11 @@ export default function PageHero({
   backgroundImage,
   backgroundImageClassName = '',
   scrim,
+  whiteText = false,
 }) {
   const hasBackground = Boolean(backgroundVideo || backgroundImage)
+  const foregroundClass = whiteText ? 'text-white' : 'text-atmos'
+  const mutedClass = whiteText ? 'text-white' : 'text-atmos-muted'
   return (
     <section
       data-theme="dark"
@@ -64,9 +67,9 @@ export default function PageHero({
             </ol>
           </nav>
         )}
-        <p className="text-xs font-bold uppercase tracking-[0.2em] text-atmos-muted">{eyebrow}</p>
-        <h1 className="mt-6 max-w-4xl break-words font-serif text-4xl leading-[1.05] sm:text-5xl md:text-7xl">{title}</h1>
-        <p className="mt-6 max-w-2xl text-lg leading-relaxed text-atmos-muted">{children}</p>
+        <p className={`text-xs font-bold uppercase tracking-[0.2em] ${mutedClass}`}>{eyebrow}</p>
+        <h1 className={`mt-6 max-w-4xl break-words font-serif text-4xl leading-[1.05] sm:text-5xl md:text-7xl ${foregroundClass}`}>{title}</h1>
+        <p className={`mt-6 max-w-2xl text-lg leading-relaxed ${mutedClass}`}>{children}</p>
         {actions && <div className="mt-10 flex flex-wrap gap-4">{actions}</div>}
         {media && <div className="mt-14">{media}</div>}
       </div>
