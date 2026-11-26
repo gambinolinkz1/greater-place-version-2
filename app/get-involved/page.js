@@ -28,7 +28,7 @@ const SECTION = 'scroll-mt-24 py-20 md:py-28'
 // Class names are written out in full so Tailwind's scanner can detect them.
 const COMMITMENT = {
   low: 'bg-brand-green text-[#06210f]',
-  medium: 'bg-brand-gold text-[#2a1c04]',
+  medium: 'bg-brand-gold text-brand-black',
   high: 'bg-brand-purple text-[#20123f]',
 }
 

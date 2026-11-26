@@ -1,10 +1,14 @@
 import Link from 'next/link'
+import Image from 'next/image'
 import Button from '@mui/material/Button'
 import SiteHeader from '@/components/SiteHeader'
 import SiteFooter from '@/components/SiteFooter'
 import RevealOnScroll from '@/components/RevealOnScroll'
 import SectionHeader from '@/components/SectionHeader'
 import PageAtmosphere from '@/components/PageAtmosphere'
+import EnergyLayer from '@/components/EnergyLayer'
+import EnergyRibbon from '@/components/EnergyRibbon'
+import SpinBadge from '@/components/SpinBadge'
 import HomeHeroMedia from '@/components/HomeHeroMedia'
 import ImageKitImage from '@/components/ImageKitImage'
 import WatchDancers from '@/components/WatchDancers'
@@ -79,10 +83,11 @@ export default async function Home() {
     <>
       <SiteHeader />
       <PageAtmosphere />
+      <EnergyLayer />
       <main id="main" className="text-atmos">
-        <section data-theme="dark" className="relative overflow-hidden">
+        <section data-theme="dark" className="gp-stage relative overflow-hidden">
           <HomeHeroMedia slides={HERO_SLIDES} />
-          <div className={`${CONTAINER} relative pb-36 pt-32 md:pb-44 md:pt-44`}>
+          <div className={`${CONTAINER} relative pb-20 pt-32 md:pb-28 md:pt-44`}>
             <h1 className="gp-display gp-display-xl max-w-[7em] break-words font-serif leading-none [font-size:clamp(3rem,6.6vw,6.2rem)]">
               A greater place to move, grow &amp; lead.
             </h1>
@@ -98,18 +103,10 @@ export default async function Home() {
               </Button>
             </div>
           </div>
-          <div className="absolute inset-x-0 bottom-0 border-t border-white/20">
-            <div className={`${CONTAINER} flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-5`}>
-              <p className="text-sm text-atmos-muted">Four pathways of growth</p>
-              <a
-                href="#training"
-                className="font-serif text-xl underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-current md:text-2xl"
-              >
-                Discover. Develop. Execute. Lead.
-              </a>
-            </div>
-          </div>
+          <SpinBadge />
         </section>
+
+        <section data-theme="dark" aria-hidden="true"><EnergyRibbon /></section>
 
         <section id="our-story" data-theme="dark" className="scroll-mt-24">
           <div className="grid lg:grid-cols-2">
@@ -223,7 +220,7 @@ export default async function Home() {
               {programs.length > 0 && (
                 <ul className="mt-12 grid gap-10 md:grid-cols-3 md:gap-8 lg:gap-14">
                   {programs.map((program) => (
-                    <li key={program.id}>
+                    <li key={program.id} data-lit="">
                       {/* The whole pillar is one link: one tab stop and a large target, instead of a title
                           link and a "Learn more" link going to the same place. */}
                       <Link
@@ -243,7 +240,7 @@ export default async function Home() {
               )}
               <ul id="culture" className="mt-16 grid scroll-mt-24 auto-rows-[220px] grid-cols-2 gap-2.5 md:mt-20 lg:auto-rows-[280px] lg:grid-cols-12 lg:gap-3.5">
                 {CULTURE_ITEMS.map((item) => (
-                  <li key={item.name} className={`relative overflow-hidden bg-brand-navy ${item.tile}`}>
+                  <li key={item.name} data-lit="ring" className={`relative overflow-hidden bg-brand-navy ${item.tile}`}>
                     <figure className="h-full">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img src={item.image} alt="" loading="lazy" className={`absolute inset-0 h-full w-full object-cover ${item.crop}`} />
@@ -296,13 +293,20 @@ export default async function Home() {
 
               <div className="lg:col-span-5">
                 <RevealOnScroll>
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-atmos-tint sm:aspect-[16/11] lg:aspect-[4/5]">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src="/donate-where-It-goes.PNG"
-                      alt="Greater Place dancers in rehearsal"
-                      loading="lazy"
-                      className="h-full w-full object-cover object-[78%_center]"
+                  <div className="relative mx-auto w-full max-w-[320px] md:mx-0 md:ml-auto md:max-w-[420px]" style={{ aspectRatio: '900 / 1035' }}>
+                    {/* floor shadow */}
+                    <div aria-hidden="true" className="absolute z-0 rounded-[50%]" style={{ right: '21%', bottom: '-5%', width: '69%', height: '6%', background: 'radial-gradient(closest-side, rgba(16,24,38,.35), rgba(16,24,38,0))' }} />
+                    {/* gold disc */}
+                    <div aria-hidden="true" className="absolute z-[1] rounded-full" style={{ right: '15%', bottom: '8%', width: '84%', aspectRatio: '1 / 1', background: 'radial-gradient(circle at 35% 30%, #F0C060, #D9A441 60%, #B98424)' }} />
+                    {/* dancer */}
+                    <Image
+                      src="/images/donate-dancer-cutout.webp"
+                      alt="A dancer in a white dress leaping mid-air"
+                      width={900}
+                      height={1035}
+                      sizes="(min-width:1024px) 420px, 70vw"
+                      className="relative z-10 block h-auto w-full"
+                      style={{ filter: 'drop-shadow(0 18px 22px rgba(16,24,38,.22))' }}
                     />
                   </div>
                 </RevealOnScroll>
