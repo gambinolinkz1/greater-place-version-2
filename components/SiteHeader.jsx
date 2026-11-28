@@ -9,7 +9,7 @@ import { usePathname } from 'next/navigation'
 const NAV_LINKS = [
   { label: 'Programs', href: '/programs' },
   { label: 'Events', href: '/events' },
-  { label: 'Team', href: '/#team' },
+  { label: 'Team', href: '/team' },
   { label: 'Support', href: '/#support' },
   { label: 'Contact', href: '/contact' },
 ]
@@ -152,14 +152,8 @@ export default function SiteHeader() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <button type="button" aria-label="Search" className={iconButton}>
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m20 20-3.5-3.5" strokeLinecap="round" />
-            </svg>
-          </button>
           <Link
-            href="/#support"
+            href="/get-involved"
             className={`hidden items-center rounded-full px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] transition-colors motion-reduce:transition-none sm:inline-flex ${t.pill} ${focus}`}
           >
             Get Involved
@@ -194,7 +188,7 @@ export default function SiteHeader() {
             ))}
             <li className="pt-3 sm:hidden">
               <Link
-                href="/#support"
+                href="/get-involved"
                 className="inline-flex items-center rounded-full bg-brand-navy px-5 py-2.5 text-xs font-bold uppercase tracking-[0.16em] text-brand-ivory ring-1 ring-brand-gold hover:bg-brand-gold hover:text-brand-black focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-ivory"
               >
                 Get Involved

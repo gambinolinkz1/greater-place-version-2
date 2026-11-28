@@ -60,6 +60,16 @@ export default function HomeHeroMedia({ slides }) {
       }
     }
 
+    // Videos start at preload="none" so phones do not download them with the page. When the slide
+    // after this photo is a video, start buffering it now, so it is ready (and within the stall
+    // timeout) when its turn comes.
+    const upcoming = (active + 1) % effectiveSlides.length
+    const upcomingVideo = effectiveSlides[upcoming].type === 'video' ? videoRefs.current[upcoming] : null
+    if (upcomingVideo && upcomingVideo.readyState === upcomingVideo.HAVE_NOTHING && upcomingVideo.preload !== 'auto') {
+      upcomingVideo.preload = 'auto'
+      upcomingVideo.load()
+    }
+
     timerRef.current = window.setTimeout(() => {
       setActive((current) => (current + 1) % effectiveSlides.length)
     }, PHOTO_DURATION_MS)
@@ -86,7 +96,7 @@ export default function HomeHeroMedia({ slides }) {
                 className="h-full w-full object-cover"
                 muted
                 playsInline
-                preload="auto"
+                preload="none"
                 poster={slide.poster}
               >
                 <source src={slide.src} type="video/mp4" />

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { clerkClient, clerkMiddleware } from '@clerk/nextjs/server'
 import { decideAdminAccess, getAdminAllowlist, isClerkConfigured, pickVerifiedPrimaryEmail } from '@/lib/admin-access'
+import { codespacesOrigin } from '@/lib/dev-forwarded-host'
 
 // SECURITY-SENSITIVE: this file is the gate in front of /admin. An authorization mistake here is a
 // real security bug, not a style nit.
@@ -33,6 +34,15 @@ function notConfigured(request) {
   })
 }
 
+// Sign-in return and /not-authorized URLs. In Codespaces (development only) they are rebuilt on the
+// forwarded *.app.github.dev address, which the browser can reach; see lib/dev-forwarded-host.js.
+// In production codespacesOrigin() is null, so this is request.url exactly as before.
+function publicUrl(request) {
+  const origin = codespacesOrigin(request)
+  if (!origin) return request.url
+  return new URL(`${request.nextUrl.pathname}${request.nextUrl.search}`, origin).toString()
+}
+
 const guard = clerkMiddleware(
   async (auth, request) => {
     const session = await auth()
@@ -63,10 +73,10 @@ const guard = clerkMiddleware(
     if (decision === 'not-configured') return notConfigured(request)
     if (decision === 'signed-out') {
       if (isApiRequest(request)) return apiError(401, 'Sign in is required.')
-      return session.redirectToSignIn({ returnBackUrl: request.url })
+      return session.redirectToSignIn({ returnBackUrl: publicUrl(request) })
     }
     if (isApiRequest(request)) return apiError(403, 'This account is not allowed to do that.')
-    return NextResponse.redirect(new URL('/not-authorized', request.url), { headers: NO_STORE })
+    return NextResponse.redirect(new URL('/not-authorized', publicUrl(request)), { headers: NO_STORE })
   },
   { signInUrl: '/sign-in' }
 )

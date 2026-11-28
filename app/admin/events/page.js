@@ -4,7 +4,7 @@ import prisma from '@/lib/prisma'
 import { requireAdminPage } from '@/lib/admin-page'
 import { escapeLike } from '@/lib/blog'
 import { isImageUrl } from '@/lib/image-url'
-import { formatAdminDate } from '@/lib/admin-format'
+import { formatEventParts } from '@/lib/event-time'
 import AdminTopbar from '@/components/admin/AdminTopbar'
 import ConfirmDelete from '@/components/admin/ConfirmDelete'
 import ImageKitImage from '@/components/ImageKitImage'
@@ -90,6 +90,7 @@ export default async function AdminEventsPage({ searchParams }) {
               <tbody>
                 {events.map((event) => {
                   const past = event.startsAt < now
+                  const when = formatEventParts(event)
                   return (
                     <tr key={event.id} className={`border-b border-brand-ivory/[0.08] last:border-b-0 ${past ? 'opacity-[0.55]' : ''}`}>
                       <td className="px-5 py-3">
@@ -101,7 +102,7 @@ export default async function AdminEventsPage({ searchParams }) {
                         <Link href={`/admin/events/${event.id}/edit`} className={`block truncate font-bold hover:underline ${FOCUS}`}>{event.title}</Link>
                         <div className="mt-0.5 truncate text-[11.5px] text-brand-ivory/[0.38]">{event.description}</div>
                       </td>
-                      <td className="py-3 pr-3 whitespace-nowrap">{formatAdminDate(event.startsAt)}</td>
+                      <td className="py-3 pr-3 whitespace-nowrap">{when ? `${when.short}, ${when.time} ${when.zone}` : ''}</td>
                       <td className="py-3 pr-3">{event.location}</td>
                       <td className="py-3 pr-3"><StatusBadge status={past ? 'past' : 'upcoming'} /></td>
                       <td className="py-3 pr-5">

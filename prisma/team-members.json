@@ -1,0 +1,93 @@
+[
+  {
+    "name": "Brandy",
+    "role": "Chief Executive Officer (CEO)",
+    "bio": "Leads the nonprofit, sets priorities, and oversees the team's work to advance its mission.",
+    "groupName": "Executive and administrative leadership",
+    "sortOrder": 1
+  },
+  {
+    "name": "Ibrahim",
+    "role": "Treasurer & Financial Advisor",
+    "bio": "Tracks finances and donations, supports budgeting, and advises on responsible use of funds.",
+    "groupName": "Executive and administrative leadership",
+    "sortOrder": 2
+  },
+  {
+    "name": "Nnenna",
+    "role": "Executive Secretary",
+    "bio": "Organizes leadership meetings, keeps records and minutes, and coordinates administrative communication.",
+    "groupName": "Executive and administrative leadership",
+    "sortOrder": 3
+  },
+  {
+    "name": "Christopher",
+    "role": "IT Specialist & Website Developer",
+    "bio": "Builds and updates the nonprofit's website, troubleshoots website issues, and communicates with the team about technical fixes and online updates.",
+    "groupName": "Executive and administrative leadership",
+    "sortOrder": 4
+  },
+  {
+    "name": "Ijeoma",
+    "role": "Program Manager",
+    "bio": "Plans and manages community service events, coordinates volunteers and logistics, and helps ensure each program meets community needs.",
+    "groupName": "Community programs, outreach and operations",
+    "sortOrder": 5
+  },
+  {
+    "name": "Ugonna",
+    "role": "Outreach & Partnerships Coordinator",
+    "bio": "Contacts potential donors, sponsors, and partners, follows up on support requests, and works with Ijeoma to secure resources for events.",
+    "groupName": "Community programs, outreach and operations",
+    "sortOrder": 6
+  },
+  {
+    "name": "Livinus",
+    "role": "Operations & Support Coordinator",
+    "bio": "Assists every department as needed, including event setup, supplies, errands, and filling in wherever extra help is required.",
+    "groupName": "Community programs, outreach and operations",
+    "sortOrder": 7
+  },
+  {
+    "name": "Ayomide",
+    "role": "Social Media Coordinator",
+    "bio": "Creates and shares social media updates, promotes events, and works with the team to communicate the nonprofit's activities online.",
+    "groupName": "Community programs, outreach and operations",
+    "sortOrder": 8
+  },
+  {
+    "name": "Kaylee",
+    "role": "Liturgical Dance Coordinator",
+    "bio": "Plans liturgical dance activities, coordinates rehearsals, and prepares dancers for worship and community events.",
+    "groupName": "Fellowship, worship and cultural programs",
+    "sortOrder": 9
+  },
+  {
+    "name": "Love",
+    "role": "Co-Dance Coordinator & Flag Worship Leader",
+    "bio": "Supports Kaylee with dance preparation and leads flag worship rehearsals and presentations.",
+    "groupName": "Fellowship, worship and cultural programs",
+    "sortOrder": 10
+  },
+  {
+    "name": "Natasha",
+    "role": "Ogene & Cultural Arts Coordinator",
+    "bio": "Coordinates Ogene rehearsals and cultural performances, helping celebrate heritage at gatherings and events.",
+    "groupName": "Fellowship, worship and cultural programs",
+    "sortOrder": 11
+  },
+  {
+    "name": "Vania",
+    "role": "Internal Fellowship & Member Care Co-Coordinator",
+    "bio": "Works with Nneoma to coordinate in-house fellowship, Bible studies, and safe-space conversations, helping members feel connected and supported.",
+    "groupName": "Fellowship, worship and cultural programs",
+    "sortOrder": 12
+  },
+  {
+    "name": "Nneoma",
+    "role": "Internal Fellowship & Member Care Co-Coordinator",
+    "bio": "Works with Vania to organize internal gatherings and member check-ins, encouraging emotional and spiritual support in a welcoming environment.",
+    "groupName": "Fellowship, worship and cultural programs",
+    "sortOrder": 13
+  }
+]

@@ -7,7 +7,9 @@ import SectionHeader from '@/components/SectionHeader'
 import EventCard from '@/components/EventCard'
 import PageHero from '@/components/PageHero'
 import CtaBand from '@/components/CtaBand'
+import Link from 'next/link'
 import { getEvents } from '@/lib/events'
+import { formatEventParts } from '@/lib/event-time'
 import { SOCIAL_LINKS } from '@/lib/site'
 import { buildGeneralRsvpHref, buildGroupHref, buildRsvpHref } from '@/lib/whatsapp'
 
@@ -23,8 +25,6 @@ export const dynamic = 'force-dynamic'
 
 const CONTAINER = 'mx-auto w-full max-w-[1280px] px-5 md:px-8 lg:px-12'
 const SECTION = 'scroll-mt-24 py-20 md:py-28'
-
-const formatYear = new Intl.DateTimeFormat('en', { year: 'numeric' })
 
 export default async function EventsPage() {
   const { upcoming, past } = await getEvents()
@@ -71,7 +71,6 @@ export default async function EventsPage() {
                       layout="row"
                       showDescription
                       rsvpHref={buildRsvpHref(event)}
-                      secondaryAction={{ label: 'Ask a question', href: '/contact' }}
                     />
                   ))}
                 </div>
@@ -97,8 +96,11 @@ export default async function EventsPage() {
                       id={event.slug}
                       className="scroll-mt-32 border-t border-atmos-line py-6 font-serif text-2xl md:text-3xl"
                     >
-                      {event.title} ·{' '}
-                      <time dateTime={new Date(event.startsAt).toISOString()}>{formatYear.format(new Date(event.startsAt))}</time>
+                      <Link href={`/events/${event.slug}`} className="underline-offset-4 hover:underline focus-visible:underline">
+                        {event.title}
+                      </Link>{' '}
+                      ·{' '}
+                      <time dateTime={new Date(event.startsAt).toISOString()}>{formatEventParts(event)?.year}</time>
                     </li>
                   ))}
                 </ul>

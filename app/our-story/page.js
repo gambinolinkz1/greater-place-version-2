@@ -16,7 +16,7 @@ import { SOCIAL_LINKS } from '@/lib/site'
 export const metadata = {
   title: 'Our Story - Greater Place',
   description:
-    'Greater Place began with a simple conviction: that dance could do more than entertain; it could help a young person discover confidence, character and purpose.',
+    'A faith-based nonprofit that partners with churches, schools, mental health programs, shelters, group homes, and communities to empower youth and young adults ages 8–33 through dance, mentorship, and creative expression.',
 }
 
 // Team content is Prisma-backed and must stay fresh; this also keeps `next build` independent of the database.
@@ -59,12 +59,22 @@ export default async function OurStoryPage() {
           <div className={CONTAINER}>
             <RevealOnScroll>
               <div aria-hidden="true" className="mb-6 h-[3px] w-[22px] bg-brand-red" />
-              <p className="max-w-3xl text-lg leading-relaxed text-atmos-muted">
-                Greater Place began with a simple conviction: that dance could do more than entertain; it could help a
-                young person discover confidence, character and purpose. From a handful of dancers meeting after
-                school, Greater Place has grown into a programme that shares performing arts, mentorship and faith
-                back to the community that shaped it, reaching young people ages 8 to 33 across training, performance
-                and leadership.
+              <div className="grid gap-12 md:grid-cols-2 md:gap-16">
+                <div>
+                  <h2 className="font-serif text-3xl">Our mission</h2>
+                  <p className="mt-4 text-lg leading-relaxed text-atmos-muted">
+                    A faith-based nonprofit that partners with churches, schools, mental health programs, shelters, group homes, and communities to empower youth and young adults ages 8–33. We develop their gifts and build confidence through dance, mentorship, and creative expression, bringing freedom and social impact to their communities.
+                  </p>
+                </div>
+                <div>
+                  <h2 className="font-serif text-3xl">Our vision</h2>
+                  <p className="mt-4 text-lg leading-relaxed text-atmos-muted">
+                    To see young people discover what&apos;s within them, develop their gifts and abilities, execute with confidence and purpose, and grow into leaders who make an impact.
+                  </p>
+                </div>
+              </div>
+              <p className="mt-16 max-w-3xl font-serif text-3xl italic leading-snug md:text-4xl">
+                There&apos;s something great in you at Greater Place, waiting to be discovered.
               </p>
             </RevealOnScroll>
           </div>
