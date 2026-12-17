@@ -7,8 +7,9 @@ import CtaBand from '@/components/CtaBand'
 import RevealOnScroll from '@/components/RevealOnScroll'
 import ImageKitImage from '@/components/ImageKitImage'
 import TeamFlipGrid from '@/components/TeamFlipGrid'
-import prisma from '@/lib/prisma'
+import { db } from '@/lib/db-cache'
 import { isImageUrl } from '@/lib/image-url'
+import { fallbackPhoto } from '@/lib/fallback-images'
 import { SOCIAL_LINKS } from '@/lib/site'
 
 export const metadata = {
@@ -59,8 +60,8 @@ function groupMembers(members, groupRows) {
 
 export default async function TeamPage() {
   const [rows, groupRows] = await Promise.all([
-    prisma.teamMember.findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
-    prisma.teamGroup.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }),
+    db.teamMember.findMany({ orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }] }),
+    db.teamGroup.findMany({ orderBy: [{ sortOrder: 'asc' }, { name: 'asc' }] }),
   ])
   const members = rows.map((member) => ({
     id: member.id,
@@ -116,10 +117,10 @@ export default async function TeamPage() {
                 >
                   {group.name ? (
                     <div className="lg:sticky lg:top-28 lg:self-start">
-                      {isImageUrl(group.image) && (
+                      {(
                         <div className="relative mb-6 aspect-[4/3] w-full overflow-hidden bg-brand-navy">
                           <ImageKitImage
-                            src={group.image}
+                            src={isImageUrl(group.image) ? group.image : fallbackPhoto(group.name, group.description ?? '')}
                             alt={`The ${group.name} team`}
                             sizes="(min-width: 1280px) 300px, (min-width: 1024px) 25vw, 100vw"
                             className="absolute inset-0 h-full w-full object-cover"

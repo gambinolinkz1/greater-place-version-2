@@ -21,6 +21,7 @@ export default function PageHero({
   backgroundImageClassName = '',
   scrim,
   whiteText = false,
+  aside,
 }) {
   const hasBackground = Boolean(backgroundVideo || backgroundImage)
   const foregroundClass = whiteText ? 'text-white' : 'text-atmos'
@@ -46,7 +47,8 @@ export default function PageHero({
           )}
         </div>
       )}
-      <div className={`mx-auto w-full max-w-[1280px] px-5 md:px-8 lg:px-12 ${hasBackground ? 'relative' : ''}`}>
+      <div className={`mx-auto w-full max-w-[1280px] px-5 md:px-8 lg:px-12 ${hasBackground ? 'relative' : ''} ${aside ? 'lg:grid lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center lg:gap-16' : ''}`}>
+        <div>
         {breadcrumb && (
           <nav aria-label="Breadcrumb" className="mb-8 text-xs font-bold uppercase tracking-[0.16em] text-atmos-muted">
             <ol className="flex flex-wrap items-center gap-2">
@@ -72,6 +74,8 @@ export default function PageHero({
         <p className={`mt-6 max-w-2xl text-lg leading-relaxed ${mutedClass}`}>{children}</p>
         {actions && <div className="mt-10 flex flex-wrap gap-4">{actions}</div>}
         {media && <div className="mt-14">{media}</div>}
+        </div>
+        {aside && <div className="mt-12 lg:mt-0">{aside}</div>}
       </div>
     </section>
   )
