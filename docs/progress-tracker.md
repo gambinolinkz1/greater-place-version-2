@@ -345,3 +345,9 @@ change.
 - Donate: hero and "Every dollar has a job" use brand colour instead of photos; `donate.webp` and `donate-where-It-goes.webp` deleted.
 - Copy pass: shorter, plainer wording and no arrows on buttons or section links.
 - `public/testimony.jpg` resized (10.1 MB to 64 KB).
+
+### Upstream photos
+
+- Merged upstream `main`. Its 12 new photos are now in the gallery as `photo-25` to `photo-36` (WebP, longest side up to 1600px), also added to Neon; `/gallery` has 9 videos and 36 photos. `photo-25` (full team on stage) leads the photos at `sortOrder` 71. The originals were removed from `public/`.
+- `public/favicon.ico` from upstream removed, because it overrides `app/favicon.ico` (the gold "G") in production.
+- Rows added by the seed script do not clear the site's 10-minute content cache, so new photos can take up to 10 minutes to show.
